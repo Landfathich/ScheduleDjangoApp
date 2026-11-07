@@ -1,4 +1,3 @@
-
 {% extends 'tasks/base.html' %}
 {% load static %}
 
@@ -38,6 +37,9 @@
                                 Участники
                             </a>
                         {% endif %}
+                        <button id="createColumnBtn" class="btn ">
+                            Добавить колонку
+                        </button>
                     </div>
                 {% endif %}
             </div>
@@ -50,10 +52,6 @@
                             data-default-project="{{ current_project.id|default:'' }}"
                     >
                         Создать задачу
-                    </button>
-
-                    <button id="createColumnBtn" class="btn btn-success">
-                        Добавить колонку
                     </button>
                 </div>
             {% endif %}

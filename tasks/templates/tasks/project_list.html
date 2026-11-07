@@ -27,15 +27,17 @@
             <div class="projects-grid">
                 {% for project in projects %}
                     <div class="project-card">
-                        <div class="project-color" style="background-color: {{ project.color }};"></div>
-                        <div class="project-info">
-                            <h3 class="project-name">{{ project.name }}</h3>
-                            {% if project.description %}
-                                <p class="project-description">{{ project.description }}</p>
-                            {% endif %}
-                            <div class="project-stats">
-                                <span>Задач: {{ project.tasks.count }}</span>
-                                <span>Создан: {{ project.created_at|date:"d.m.Y" }}</span>
+                        <div>
+                            <div class="project-color" style="background-color: {{ project.color }};"></div>
+                            <div class="project-info">
+                                <h3 class="project-name">{{ project.name }}</h3>
+                                {% if project.description %}
+                                    <p class="project-description">{{ project.description }}</p>
+                                {% endif %}
+                                <div class="project-stats">
+                                    <span>Задач: {{ project.tasks.count }}</span>
+                                    <span>Создан: {{ project.created_at|date:"d.m.Y" }}</span>
+                                </div>
                             </div>
                         </div>
 
