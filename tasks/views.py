@@ -34,7 +34,8 @@ def task_list(request):
         'project'
     ).filter(
         models.Q(assignee=request.user) |
-        models.Q(project__members=request.user)
+        models.Q(project__members=request.user) |
+        models.Q(creator=request.user)
     ).distinct()
 
     if task_filter == 'assigned':
@@ -389,7 +390,8 @@ def get_task_data(request, task_id):
     task = get_object_or_404(
         Task.objects.filter(
             models.Q(assignee=request.user) |
-            models.Q(project__members=request.user)
+            models.Q(project__members=request.user) |
+            models.Q(creator=request.user)
         ).distinct(),
         id=task_id
     )
