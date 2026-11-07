@@ -99,7 +99,7 @@ async function openNotification(notificationId) {
         ${taskUrl ? `
             <div class="notification-modal-actions">
                 <a href="${taskUrl}" class="btn">
-                    Открыть задачу
+                    Открыть
                 </a>
             </div>
         ` : ''}
@@ -125,6 +125,7 @@ async function markNotificationRead(notificationId) {
     if (notification) {
         notification.is_read = true;
     }
+    updateNotificationBadge();
 }
 
 document.getElementById('mark-all-read').addEventListener('click', async () => {
