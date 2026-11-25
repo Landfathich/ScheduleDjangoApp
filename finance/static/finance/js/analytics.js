@@ -39,7 +39,10 @@ function initTeachersChart(loadPercentage) {
 // Модальное окно расходов
 function openExpenseModal() {
     document.getElementById('expenseModal').style.display = 'block';
-    const today = new Date().toISOString().split('T')[0];
+
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
     document.querySelector('input[name="expense_date"]').value = today;
 }
 

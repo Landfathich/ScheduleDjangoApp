@@ -35,7 +35,7 @@ export class LessonManager {
                         fakeLessons.push({
                             ...lesson,
                             id: `fake_${lesson.id}_${lessonDate.getTime()}`,
-                            date: lessonDate.toISOString().split('T')[0],
+                            date: `${lessonDate.getFullYear()}-${String(lessonDate.getMonth() + 1).padStart(2, '0')}-${String(lessonDate.getDate()).padStart(2, '0')}`,
                             time: formatTime(lessonDate),
                             is_future: true,
                             original_lesson_id: lesson.id
