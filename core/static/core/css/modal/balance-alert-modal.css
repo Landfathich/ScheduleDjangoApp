@@ -192,6 +192,19 @@
     font-size: 1rem;
 }
 
+.balance-alert-container.sections-1 {
+    grid-template-columns: minmax(0, 400px);
+    justify-content: center;
+}
+
+.balance-alert-container.sections-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.balance-alert-container.sections-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 /* Tablet */
 @media (max-width: 900px) {
     .balance-alert-modal-content {

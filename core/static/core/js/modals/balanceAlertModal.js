@@ -54,25 +54,25 @@ export class BalanceAlertModal extends Modal {
 
         if (visibleSections.length === 0) {
             this.updateContent(`
-        <div class="balance-alert-empty">
-            Нет клиентов с низким балансом
-        </div>
-    `);
+                <div class="balance-alert-empty">
+                    Нет клиентов с низким балансом
+                </div>
+            `);
             return;
         }
 
         const sectionsHTML = visibleSections.map(section => `
-        <div class="balance-section ${section.className}">
-            <h3>${section.title} (${section.clients.length})</h3>
-            ${this.renderClientsList(section.clients)}
-        </div>
-    `).join('');
+            <div class="balance-section ${section.className}">
+                <h3>${section.title} (${section.clients.length})</h3>
+                ${this.renderClientsList(section.clients)}
+            </div>
+        `).join('');
 
         this.updateContent(`
-        <div class="balance-alert-container horizontal-layout">
-            ${sectionsHTML}
-        </div>
-    `);
+            <div class="balance-alert-container horizontal-layout sections-${visibleSections.length}">
+                ${sectionsHTML}
+            </div>
+        `);
     }
 
     renderClientsList(clients) {
