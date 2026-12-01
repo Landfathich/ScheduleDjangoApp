@@ -675,9 +675,9 @@ def mark_payment_as_paid(request, payment_id):
 
 
 def get_filtered_low_balance_clients_queryset():
-    """Возвращает активных клиентов с балансом <= 2, у которых есть дети у преподавателей школы."""
+    """Возвращает активных клиентов с балансом <= 1, у которых есть дети у преподавателей школы."""
     return Client.objects.filter(
-        balance__lte=2,
+        balance__lte=1,
         lifecycle_status='active'
     ).annotate(
         has_valid_student=Exists(
@@ -739,7 +739,7 @@ def low_balance_clients(request):
 @staff_member_required
 def low_balance_clients_count(request):
     try:
-        count = get_filtered_low_balance_clients_queryset().count()
+        count = get_filtered_low_balance_clients_queryset().filter(balance__lte=0).count()
         return JsonResponse({'count': count})
     except Exception as e:
         logger.error(f"Error in low_balance_clients_count: {str(e)}", exc_info=True)
