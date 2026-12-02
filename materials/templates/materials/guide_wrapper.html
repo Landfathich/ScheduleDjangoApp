@@ -1,13 +1,18 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="{{ user_theme }}" data-accent="{{ user_accent_color }}">
 <head>
     <title>{{ guide.title }} | {{ guide.level.course.title }}</title>
     {% if guide.level.course.cover %}
         <link rel="icon" href="{{ guide.level.course.cover.url }}" type="image/png">
     {% endif %}
+    <link rel="stylesheet" href="{% static 'core/css/variables.css' %}">
     <link rel="stylesheet" href="{% static 'materials/css/guide_styles.css' %}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-light.min.css">
+    {% if user_theme == 'dark' %}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css">
+    {% else %}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-light.min.css">
+    {% endif %}
     <base href="{{ guide.assets_url }}" target="_blank">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
@@ -49,14 +54,12 @@
 
 </div>
 
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/python.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/python.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/html.min.js"></script>
-<script>hljs.highlightAll();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<script>
+    hljs.highlightAll();
+</script>
 
 <script src="{% static 'materials/js/guide_protection.js' %}"></script>
 </body>
