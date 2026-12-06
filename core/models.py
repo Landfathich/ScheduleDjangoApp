@@ -607,6 +607,15 @@ class TeacherPayment(models.Model):
     payment_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now, verbose_name='Дата создания')
     due_date = models.DateField(default=timezone.now, verbose_name='Дата оплаты до')
+    is_blocked = models.BooleanField(
+        default=False,
+        verbose_name='Генерация заблокирована'
+    )
+    blocked_lessons = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name='Непроведённые уроки'
+    )
 
     @property
     def local_created_at(self):
