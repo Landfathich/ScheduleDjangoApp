@@ -211,7 +211,7 @@
 
 <script src="{% static 'core/js/sidebar.js' %}"></script>
 
-{% if user.is_staff %}
+{% if user.is_authenticated %}
     <script src="{% static 'core/js/notification-badge.js' %}"></script>
 {% endif %}
 

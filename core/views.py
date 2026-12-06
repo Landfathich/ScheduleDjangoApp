@@ -607,37 +607,83 @@ def update_user_settings(request):
 @require_POST
 def generate_weekly_payments(request):
     try:
-        calculate_weekly_payments()
-        return JsonResponse({'status': 'success', 'message': 'Выплаты сгенерированы'})
+        result = calculate_weekly_payments()
+
+        return JsonResponse({
+            'status': 'success',
+            'message': 'Обработка выплат завершена',
+            'week_start': result['week_start'],
+            'week_end': result['week_end'],
+            'results': result['results'],
+        })
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return JsonResponse({
+            'status': 'error',
+            'message': str(e)
+        }, status=400)
 
 
 @staff_member_required
 @require_GET
 def weekly_payments(request):
     try:
-        # calculate_weekly_payments()
-        payments = TeacherPayment.objects.filter(is_paid=False).select_related('teacher')
-        # payments = TeacherPayment.objects.select_related('teacher')
-        data = [{
-            'id': p.id,
-            'created_at': p.local_created_at,
-            'due_date': p.due_date,
-            'teacher_id': p.teacher.id,
-            'user_id': p.teacher.user.id,
-            'teacher': p.teacher.user.get_full_name(),
-            'week_start': p.week_start_date,
-            'week_end': p.week_end_date,
-            'lessons': p.lessons_count,
-            'amount': float(p.amount),
-            'is_paid': p.is_paid,
-            'currency': 'RUB'
-        } for p in payments]
+        payments = TeacherPayment.objects.filter(
+            is_paid=False
+        ).select_related('teacher', 'teacher__user')
 
-        return JsonResponse({'status': 'success', 'payments': data})
+        data = []
+
+        for p in payments:
+            data.append({
+                'id': p.id,
+                'created_at': p.local_created_at,
+                'due_date': p.due_date,
+                'teacher_id': p.teacher.id,
+                'user_id': p.teacher.user.id,
+                'teacher': p.teacher.user.get_full_name(),
+                'week_start': p.week_start_date,
+                'week_end': p.week_end_date,
+                'lessons': p.lessons_count,
+                'amount': float(p.amount),
+                'is_paid': p.is_paid,
+                'is_blocked': p.is_blocked,
+                'blocked_lessons': p.blocked_lessons,
+                'currency': 'RUB',
+            })
+
+        return JsonResponse({
+            'status': 'success',
+            'payments': data,
+        })
+
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return JsonResponse({
+            'status': 'error',
+            'message': str(e)
+        }, status=400)
+
+
+@staff_member_required
+@require_POST
+def retry_teacher_payment(request, teacher_id, week_start):
+    try:
+        from datetime import date
+
+        result = calculate_weekly_payments(
+            week_start=date.fromisoformat(week_start),
+            teacher_id=teacher_id,
+        )
+
+        return JsonResponse({
+            'status': 'success',
+            'results': result['results'],
+        })
+
+    except Exception as e:
+        return JsonResponse({
+            'status': 'error',
+            'message': str(e),
+        }, status=400)
 
 
 @staff_member_required
@@ -651,13 +697,19 @@ def payments_count(request):
 def mark_payment_as_paid(request, payment_id):
     try:
         payment = TeacherPayment.objects.get(id=payment_id)
+
+        if payment.is_blocked:
+            return JsonResponse({
+                'success': False,
+                'message': 'Нельзя провести выплату: она заблокирована до отметки всех уроков'
+            }, status=400)
+
         if payment.is_paid:
             return JsonResponse({
                 'success': False,
                 'message': 'Этот платёж уже был проведён ранее'
             })
 
-        # Помечаем как оплаченный
         payment.is_paid = True
         payment.payment_date = timezone.now()
         payment.save()

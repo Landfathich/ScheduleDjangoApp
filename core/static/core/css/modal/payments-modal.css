@@ -21,6 +21,33 @@
     transition: all 0.2s ease;
 }
 
+.retry-payment-btn {
+    margin-top: 10px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.retry-payment-btn:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.retry-payment-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.retry-payment-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .generate-payments-btn:hover {
     background-color: var(--primary-hover);
 }
@@ -144,6 +171,41 @@
     color: var(--success-color);
     cursor: default;
     opacity: 0.8;
+}
+
+.payment-blocked-info {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background-color: rgba(var(--danger-color-rgb), 0.06);
+    border: 1px solid rgba(var(--danger-color-rgb), 0.2);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.payment-blocked-info strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--danger-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.payment-blocked-info p {
+    margin: 5px 0;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.payment-blocked-info ul {
+    margin: 6px 0 10px;
+    padding-left: 20px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.payment-blocked-info li {
+    margin-bottom: 3px;
 }
 
 .pay-btn.paid:hover,

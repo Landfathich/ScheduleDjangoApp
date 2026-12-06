@@ -25,6 +25,11 @@ urlpatterns = [
     path('users/create/success/', views.create_user_success, name='create_user_success'),
     path('users/', views.user_management, name='user_management'),
     path('generate-payments/', generate_weekly_payments, name='generate-payments'),
+    path(
+        'payments/retry/<int:teacher_id>/<str:week_start>/',
+        views.retry_teacher_payment,
+        name='retry_teacher_payment',
+    ),
     path('payments/', weekly_payments, name='payments'),
     path('api/payments/<int:payment_id>/pay/', mark_payment_as_paid, name='mark_payment_paid'),
     path('api/clients/low-balance/', low_balance_clients, name='low_balance_clients'),
