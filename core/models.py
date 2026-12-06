@@ -437,6 +437,7 @@ class Lesson(models.Model):
     # Для регулярных уроков
     schedule = models.JSONField(
         default=list,
+        blank=True,
         verbose_name='Регулярное расписание',
         help_text='Поле для постоянного расписания'
     )
