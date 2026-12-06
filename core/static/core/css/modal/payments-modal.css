@@ -235,3 +235,54 @@
     border-top: 1px dashed var(--border-color);
     margin: 15px 0;
 }
+
+/* Пустое состояние */
+.payments-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.no-payments {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+/* Информация о формировании выплат */
+.payments-generation-info {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+    background-color: rgba(var(--primary-color-rgb), 0.06);
+    border: 1px solid rgba(var(--primary-color-rgb), 0.18);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 400;
+}
+
+.payments-generation-info strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.payments-generation-info p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 400;
+}
+
+/* Кнопка пересчёта */
+.generate-payments-btn {
+    width: 100%;
+}

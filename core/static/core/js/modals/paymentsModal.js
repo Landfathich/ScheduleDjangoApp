@@ -76,7 +76,7 @@ export class PaymentsModal extends Modal {
 
             if (currentBtn) {
                 currentBtn.disabled = false;
-                currentBtn.textContent = 'Сгенерировать выплаты';
+                currentBtn.textContent = 'Пересчитать выплаты за прошлую неделю';
             }
         }
     }
@@ -105,36 +105,42 @@ export class PaymentsModal extends Modal {
 
 
     displayPayments(payments) {
-        if (!payments || payments.length === 0) {
-            this.updateContent('<p class="no-payments">Нет данных о выплатах</p>');
+        const isEmpty = !payments || payments.length === 0;
+
+        if (isEmpty) {
+            this.updateContent(`
+            <div class="payments-empty">
+                <p class="no-payments">Нет данных о выплатах</p>
+            </div>
+        `);
         } else {
             const paymentsHTML = payments.map(payment => {
                 const blocked = payment.is_blocked;
 
                 const blockedLessonsHTML = blocked
                     ? `
-                    <div class="payment-blocked-info">
-                        <strong>Выплата заблокирована.</strong>
-                        <p>Преподаватель не отметил следующие уроки:</p>
-                        <ul>
-                            ${(payment.blocked_lessons || []).map(lesson => `
-                                <li>
-                                    ${formatDate(new Date(lesson.date))}
-                                    ${lesson.time || ''}
-                                    ${lesson.student_name || ''}
-                                </li>
-                            `).join('')}
-                        </ul>
-                        <p>Предварительная сумма рассчитана по уже проведённым урокам. Выплата станет доступна после отметки всех уроков.</p>
-                        <button
-                            class="retry-payment-btn"
-                            data-teacher-id="${payment.teacher_id}"
-                            data-week-start="${payment.week_start}"
-                        >
-                            Повторить генерацию
-                        </button>
-                    </div>
-                `
+                <div class="payment-blocked-info">
+                    <strong>Выплата заблокирована.</strong>
+                    <p>Преподаватель не отметил следующие уроки:</p>
+                    <ul>
+                        ${(payment.blocked_lessons || []).map(lesson => `
+                            <li>
+                                ${formatDate(new Date(lesson.date))}
+                                ${lesson.time || ''}
+                                ${lesson.student_name || ''}
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <p>Предварительная сумма рассчитана по уже проведённым урокам. Выплата станет доступна после отметки всех уроков.</p>
+                    <button
+                        class="retry-payment-btn"
+                        data-teacher-id="${payment.teacher_id}"
+                        data-week-start="${payment.week_start}"
+                    >
+                        Повторить генерацию
+                    </button>
+                </div>
+            `
                     : '';
 
                 return `
@@ -176,7 +182,7 @@ export class PaymentsModal extends Modal {
                         <span class="payment-label">${blocked ? 'Проведено уроков:' : 'Уроков:'}</span>
                         <span class="payment-value">${payment.lessons}</span>
                     </div>
-                    
+
                     <div class="payment-row">
                         <span class="payment-label">${blocked ? 'Предварительная сумма:' : 'Сумма:'}</span>
                         <span class="payment-value">${payment.amount} руб.</span>
@@ -216,9 +222,22 @@ export class PaymentsModal extends Modal {
         }
 
         const footer = this.modalElement.querySelector('.modal-footer');
+
         footer.innerHTML = `
+        <div class="payments-generation-info">
+            <strong>Как формируются выплаты</strong>
+            <p>
+                Планируется автоматическое формирование выплат
+                за предыдущую календарную неделю каждое воскресенье в 06:00.
+            </p>
+            <p>
+                Ручной пересчёт нужен только в исключительных случаях:
+                например, после исправления данных об уроках.
+            </p>
+        </div>
+
         <button class="generate-payments-btn" id="generate-payments-btn">
-            Сгенерировать выплаты
+            Пересчитать выплаты за прошлую неделю
         </button>
     `;
 
