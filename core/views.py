@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import datetime
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -487,52 +488,46 @@ class TeacherListCreate(generics.ListCreateAPIView):
 @staff_member_required
 @csrf_exempt
 def create_lesson(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Invalid method'}, status=405)
 
-            # Базовые обязательные поля для всех уроков
-            required_fields = ['date', 'time', 'teacher_id', 'student_id', 'subject']
-            for field in required_fields:
-                if field not in data:
-                    return JsonResponse({'error': f'Missing field: {field}'}, status=400)
+    try:
+        data = json.loads(request.body)
 
-            lesson_data = {
-                'date': data['date'],
-                'time': data['time'],
-                'teacher_id': data['teacher_id'],
-                'student_id': data['student_id'],
-                'subject': data['subject'],
-                'lesson_type': data.get('lesson_type', 'single'),
-                'course': data.get('course', 'Не выбран'),
-                'status': 'scheduled'
-            }
+        required_fields = ['date', 'time', 'teacher_id', 'student_id']
+        for field in required_fields:
+            if not data.get(field):
+                return JsonResponse(
+                    {'error': f'Missing field: {field}'},
+                    status=400
+                )
 
-            # Для регулярных уроков проверяем наличие расписания
-            if lesson_data['lesson_type'] == 'recurring':
-                if 'schedule' not in data:
-                    return JsonResponse(
-                        {'error': 'Schedule is required for recurring lessons'},
-                        status=400
-                    )
-                lesson_data['schedule'] = data['schedule']
-            else:
-                # Для разовых уроков гарантируем отсутствие schedule
-                lesson_data['schedule'] = []
+        lesson_type = data.get('lesson_type', 'single')
 
-            lesson = Lesson.objects.create(**lesson_data)
+        if lesson_type not in dict(Lesson.LESSON_TYPE_CHOICES):
+            return JsonResponse({'error': 'Invalid lesson type'}, status=400)
 
-            return JsonResponse({
-                'status': 'success',
-                'id': lesson.id,
-                'lesson_type': lesson.lesson_type
-            })
+        lesson = Lesson.objects.create(
+            date=datetime.strptime(data['date'], '%Y-%m-%d').date(),
+            time=datetime.strptime(data['time'], '%H:%M:%S').time(),
+            teacher_id=data['teacher_id'],
+            student_id=data['student_id'],
+            course=data.get('course', 'Не выбран'),
+            lesson_type=lesson_type,
+            status='scheduled',
+            schedule=data.get('schedule', [])
+        )
 
-        except json.JSONDecodeError:
-            return JsonResponse({'error': 'Invalid JSON'}, status=400)
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-    return JsonResponse({'error': 'Invalid method'}, status=405)
+        return JsonResponse({
+            'status': 'success',
+            'id': lesson.id,
+            'lesson_type': lesson.lesson_type
+        })
+
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
 
 
 @login_required

@@ -188,6 +188,7 @@ export class CalendarManager {
             const queryEndDate = endDate || formatDate(weekEnd);
 
             const effectiveTeacherId = teacherId || currentTeacherId;
+            this.currentTeacherId = effectiveTeacherId;
 
             // Параллельная загрузка данных
             const [response, openSlots] = await Promise.all([
@@ -230,6 +231,7 @@ export class CalendarManager {
         logger.log(`renderDataOnly() - обновление данных без перерисовки сетки`);
         this.renderOpenSlots();
         this.renderLessons();
+        this.renderCreateButtons();
         this.hideLoadingState();
     }
 
@@ -253,13 +255,39 @@ export class CalendarManager {
 
         this.renderOpenSlots();
         this.renderLessons();
+        this.renderCreateButtons();
 
         logger.log(`renderSchedule() - завершил выполнение`);
+    }
+
+    renderCreateButtons() {
+        if (!userData.isAdmin) return;
+
+        document.querySelectorAll('.week-day .hour').forEach(hour => {
+            const button = document.createElement('button');
+            button.className = 'create-lesson-button';
+            button.type = 'button';
+            button.textContent = '+';
+            button.title = 'Создать урок';
+
+            button.addEventListener('click', (event) => {
+                event.stopPropagation();
+
+                window.lessonCreationModal.open({
+                    teacherId: this.currentTeacherId,
+                    date: hour.dataset.date,
+                    time: hour.dataset.hour
+                });
+            });
+
+            hour.appendChild(button);
+        });
     }
 
     generateTimeSlots() {
         const timeColumn = document.querySelector('.time-column');
         const weekDays = document.querySelectorAll('.week-day');
+        const weekDates = this.weekManager.getWeekDates(this.weekManager.currentWeekOffset);
         const now = new Date();
         const currentHour = now.getHours();
         const currentDayIndex = now.getDay();
@@ -290,6 +318,13 @@ export class CalendarManager {
                     hourElement.className = 'hour';
                     hourElement.dataset.day = DAYS_OF_WEEK[dayIndex];
                     hourElement.dataset.hour = formattedHour;
+
+                    const date = weekDates[dayIndex];
+                    hourElement.dataset.date = [
+                        date.getFullYear(),
+                        String(date.getMonth() + 1).padStart(2, '0'),
+                        String(date.getDate()).padStart(2, '0')
+                    ].join('-');
 
                     if (hour === currentHour) {
                         hourElement.classList.add('current-hour-line');

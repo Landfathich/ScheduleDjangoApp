@@ -119,8 +119,8 @@ export class Repository {
         });
     }
 
-    async createLesson(date, time, teacherId, studentId, subject, lesson_type) {
-        const requiredFields = {date, time, teacherId, studentId, subject, lesson_type};
+    async createLesson(date, time, teacherId, studentId, course, lesson_type, schedule = []) {
+        const requiredFields = {date, time, teacherId, studentId, course, lesson_type};
         const missingFields = Object.entries(requiredFields)
             .filter(([_, value]) => !value)
             .map(([key]) => key);
@@ -130,11 +130,17 @@ export class Repository {
         }
 
         return await this._send('POST', '/api/create-lesson/', {
-            date, time, teacher_id: teacherId, student_id: studentId, subject, lesson_type
+            date,
+            time,
+            teacher_id: teacherId,
+            student_id: studentId,
+            course,
+            lesson_type,
+            schedule
         });
     }
 
-// === OPEN SLOTS ===
+    // === OPEN SLOTS ===
     async getOpenSlots(teacherId = this.currentTeacherId) {
         logger.log('🔄 getOpenSlots() - начал выполнение');
 
@@ -154,12 +160,16 @@ export class Repository {
         return data.weekly_open_slots;
     }
 
-// === TEACHERS ===
+    // === TEACHERS ===
     async getTeachers() {
         return await this._get('/teachers/');
     }
 
-// === CLIENTS ===
+    // === CLIENTS ===
+    async getClients() {
+        return await this._get('/clients/api/clients/');
+    }
+
     async loadLowBalanceClients() {
         try {
             const data = await this._get('/api/clients/low-balance/');
@@ -176,7 +186,7 @@ export class Repository {
         return data.count;
     }
 
-// === PAYMENTS ===
+    // === PAYMENTS ===
     async loadPaymentsCount() {
         const data = await this._get('/api/payments-count/');
         return data.count;

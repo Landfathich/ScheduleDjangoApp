@@ -1,0 +1,65 @@
+#lesson-creation-modal .form-group input[type="date"],
+#lesson-creation-modal #creation-time {
+    border: 1px solid var(--border-color);
+    background: var(--bg);
+    color: var(--text-primary);
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#lesson-creation-modal h4 {
+    margin-bottom: 12px;
+}
+
+.client-search-results {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg);
+}
+
+.client-search-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.client-search-result:last-child {
+    border-bottom: none;
+}
+
+.client-search-result:hover {
+    background: rgba(var(--primary-color-rgb), 0.08);
+}
+
+.client-search-result strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.client-search-result span {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.client-search-results:empty {
+    display: none;
+}
