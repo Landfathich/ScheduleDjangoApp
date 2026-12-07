@@ -29,7 +29,7 @@ from notifications.services import create_notification
 from .constants import get_excluded_teacher_ids
 from .forms import LoginForm
 from .forms import ProfileForm
-from .models import Client, Teacher, Lesson, TeacherPayment
+from .models import Client, Teacher, Lesson, TeacherPayment, PhoneNumber
 from .models import OpenSlots, UserSettings
 from .models import Student
 from .serializers import LessonSerializer, TeacherSerializer
@@ -494,7 +494,15 @@ def create_lesson(request):
     try:
         data = json.loads(request.body)
 
-        required_fields = ['date', 'time', 'teacher_id', 'student_id']
+        lesson_type = data.get('lesson_type', 'single')
+        client_mode = data.get('client_mode', 'existing')
+
+        if lesson_type not in dict(Lesson.LESSON_TYPE_CHOICES):
+            return JsonResponse({'error': 'Invalid lesson type'}, status=400)
+
+        # Общие обязательные поля
+        required_fields = ['date', 'time', 'teacher_id', 'course']
+
         for field in required_fields:
             if not data.get(field):
                 return JsonResponse(
@@ -502,30 +510,114 @@ def create_lesson(request):
                     status=400
                 )
 
-        lesson_type = data.get('lesson_type', 'single')
-
-        if lesson_type not in dict(Lesson.LESSON_TYPE_CHOICES):
-            return JsonResponse({'error': 'Invalid lesson type'}, status=400)
-
-        lesson = Lesson.objects.create(
-            date=datetime.strptime(data['date'], '%Y-%m-%d').date(),
-            time=datetime.strptime(data['time'], '%H:%M:%S').time(),
-            teacher_id=data['teacher_id'],
-            student_id=data['student_id'],
-            course=data.get('course', 'Не выбран'),
-            lesson_type=lesson_type,
-            status='scheduled',
-            schedule=data.get('schedule', [])
+        is_new_demo_client = (
+                lesson_type == 'demo' and client_mode == 'new'
         )
+
+        if lesson_type == 'demo' and client_mode not in ('new', 'existing'):
+            return JsonResponse({'error': 'Invalid client mode'}, status=400)
+
+        if not is_new_demo_client and not data.get('student_id'):
+            return JsonResponse(
+                {'error': 'Missing field: student_id'},
+                status=400
+            )
+
+        lesson_date = datetime.strptime(
+            data['date'], '%Y-%m-%d'
+        ).date()
+
+        lesson_time = datetime.strptime(
+            data['time'], '%H:%M:%S'
+        ).time()
+
+        with transaction.atomic():
+
+            if is_new_demo_client:
+                # Проверяем данные нового клиента
+                required_new_fields = [
+                    'parent_name',
+                    'source',
+                    'student_name',
+                ]
+
+                for field in required_new_fields:
+                    if not data.get(field):
+                        return JsonResponse(
+                            {'error': f'Missing field: {field}'},
+                            status=400
+                        )
+
+                source = data['source']
+                allowed_sources = dict(
+                    Client._meta.get_field('source').choices
+                )
+
+                if source not in allowed_sources:
+                    return JsonResponse(
+                        {'error': 'Invalid client source'},
+                        status=400
+                    )
+
+                # Создаём клиента
+                client = Client.objects.create(
+                    name=data['parent_name'].strip(),
+                    email=data.get('email', '').strip(),
+                    notes=data.get('client_notes', '').strip(),
+                    source=source,
+                    lifecycle_status='lead',
+                    manager=request.user,
+                )
+
+                # Добавляем телефон, если он указан
+                phone = data.get('phone', '').strip()
+
+                if phone:
+                    PhoneNumber.objects.create(
+                        client=client,
+                        number=phone,
+                        is_primary=True,
+                    )
+
+                # Создаём ученика
+                age = data.get('student_age') or None
+
+                student = Student.objects.create(
+                    client=client,
+                    name=data['student_name'].strip(),
+                    age=age,
+                    teacher_id=data['teacher_id'],
+                )
+
+            else:
+                student = Student.objects.get(
+                    pk=data['student_id']
+                )
+
+            # Создаём урок
+            lesson = Lesson.objects.create(
+                date=lesson_date,
+                time=lesson_time,
+                teacher_id=data['teacher_id'],
+                student=student,
+                course=data['course'],
+                lesson_type=lesson_type,
+                status='scheduled',
+                platform='zoom',
+                schedule=data.get('schedule', []),
+            )
 
         return JsonResponse({
             'status': 'success',
             'id': lesson.id,
-            'lesson_type': lesson.lesson_type
+            'lesson_type': lesson.lesson_type,
+            'student_id': student.id,
+            'client_id': student.client_id,
         })
 
     except json.JSONDecodeError:
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
+
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
 

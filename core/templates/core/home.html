@@ -215,8 +215,9 @@
                     <div class="form-group">
                         <label for="creation-lesson-type">Тип урока</label>
                         <select id="creation-lesson-type" name="lesson_type" required>
-                            <option value="single" selected>Разовый</option>
-                            <option value="demo" disabled>Вводный (скоро)</option>
+                            <option value="" selected disabled>Выберите тип урока</option>
+                            <option value="single">Разовый</option>
+                            <option value="demo">Вводный</option>
                             <option value="recurring" disabled>Регулярный (скоро)</option>
                         </select>
                     </div>
@@ -279,8 +280,19 @@
                         </select>
                     </div>
 
-                    <div id="creation-existing-client-section">
+                    <div id="creation-demo-client-mode" style="display: none;">
+                        <div class="form-group">
+                            <label for="creation-client-mode">Клиент</label>
+                            <select id="creation-client-mode">
+                                <option value="new" selected>Новый клиент</option>
+                                <option value="existing">Существующий клиент</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="creation-existing-client-section" style="display: none;">
                         <h4>Существующий клиент</h4>
+
                         <div class="form-group client-search-group">
                             <label for="creation-client-search">Клиент</label>
                             <input
@@ -300,7 +312,7 @@
                         </div>
                     </div>
 
-                    <div id="creation-new-client-section" style="display: none;">
+                    <div id="creation-new-client-section">
                         <h4>Новый клиент</h4>
 
                         <div class="form-group">
@@ -311,13 +323,36 @@
                         <div class="form-group">
                             <label for="creation-source">Источник</label>
                             <select id="creation-source" name="source">
+                                <option value="">Выберите источник</option>
+                                <option value="landing">Лендинг</option>
                                 <option value="avito">Авито</option>
-                                <option value="landing">Сайт</option>
-                                <option value="telegram">Telegram</option>
+                                <option value="telegram">Telegram канал</option>
                                 <option value="referral">Рекомендация</option>
                                 <option value="other">Другое</option>
                             </select>
                         </div>
+
+                        <div class="form-group">
+                            <label for="creation-phone">Телефон</label>
+                            <input type="tel" id="creation-phone" name="phone">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-email">Email</label>
+                            <input type="email" id="creation-email" name="email">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-client-notes">О клиенте и пожелания</label>
+                            <textarea
+                                    id="creation-client-notes"
+                                    name="client_notes"
+                                    rows="3"
+                                    placeholder="Что известно о семье, пожелания, особенности общения..."
+                            ></textarea>
+                        </div>
+
+                        <h4>Ученик</h4>
 
                         <div class="form-group">
                             <label for="creation-student-name">Имя ученика</label>
@@ -326,17 +361,25 @@
 
                         <div class="form-group">
                             <label for="creation-student-age">Возраст ученика</label>
-                            <input type="number" id="creation-student-age" name="student_age" min="1" max="17">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="creation-phone">Телефон (необязательно)</label>
-                            <input type="tel" id="creation-phone" name="phone">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="creation-email">Email (необязательно)</label>
-                            <input type="email" id="creation-email" name="email">
+                            <select id="creation-student-age" name="student_age">
+                                <option value="">Не указан</option>
+                                {% for age in "5,6,7,8,9,10,11,12,13,14,15,16,17,18"|cut:" "|make_list %}
+                                {% endfor %}
+                                <option value="5">5 лет</option>
+                                <option value="6">6 лет</option>
+                                <option value="7">7 лет</option>
+                                <option value="8">8 лет</option>
+                                <option value="9">9 лет</option>
+                                <option value="10">10 лет</option>
+                                <option value="11">11 лет</option>
+                                <option value="12">12 лет</option>
+                                <option value="13">13 лет</option>
+                                <option value="14">14 лет</option>
+                                <option value="15">15 лет</option>
+                                <option value="16">16 лет</option>
+                                <option value="17">17 лет</option>
+                                <option value="18">18 лет</option>
+                            </select>
                         </div>
                     </div>
 

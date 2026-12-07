@@ -201,7 +201,7 @@ class PhoneNumber(models.Model):
     number = PhoneNumberField(
         verbose_name='Номер телефона',
         help_text='В международном формате (+79161234567)',
-        region=None,
+        region='RU',
         blank=False
     )
     note = models.CharField(

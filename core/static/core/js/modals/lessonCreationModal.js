@@ -20,6 +20,9 @@ export class LessonCreationModal {
         this.newClientSection = document.getElementById('creation-new-client-section');
         this.recurringSection = document.getElementById('creation-recurring-section');
 
+        this.demoClientMode = document.getElementById('creation-demo-client-mode');
+        this.clientModeSelect = document.getElementById('creation-client-mode');
+
         this.clients = [];
 
         this.bindEvents();
@@ -61,6 +64,10 @@ export class LessonCreationModal {
             event.preventDefault();
             this.submitForm();
         });
+
+        this.clientModeSelect.addEventListener('change', () => {
+            this.updateFormSections();
+        });
     }
 
     async open({teacherId, teacherName, date, time} = {}) {
@@ -94,21 +101,55 @@ export class LessonCreationModal {
         if (this.isSubmitting) return;
 
         const lessonType = this.lessonTypeSelect.value;
-
-        // Пока реализуем только разовые уроки
-        if (lessonType !== 'single') {
-            showNotification('Пока доступно создание только разового урока', 'warning');
-            return;
-        }
+        const clientMode = this.clientModeSelect.value;
 
         const date = document.getElementById('creation-date').value;
         const time = document.getElementById('creation-time').value;
         const course = document.getElementById('creation-course').value;
-        const studentId = this.studentSelect.value;
 
-        if (!this.teacherId || !date || !time || !course || !this.selectedClientId || !studentId) {
-            showNotification('Заполните все обязательные поля', 'error');
+        if (!lessonType || !this.teacherId || !date || !time || !course) {
+            showNotification('Заполните обязательные поля', 'error');
             return;
+        }
+
+        if (lessonType === 'recurring') {
+            showNotification('Регулярные уроки пока не поддерживаются', 'warning');
+            return;
+        }
+
+        const isNewDemoClient = lessonType === 'demo' && clientMode === 'new';
+
+        let studentId = this.studentSelect.value;
+        const extraData = {};
+
+        if (isNewDemoClient) {
+            extraData.client_mode = 'new';
+            extraData.parent_name = document.getElementById('creation-parent-name').value.trim();
+            extraData.source = document.getElementById('creation-source').value;
+            extraData.phone = document.getElementById('creation-phone').value.trim();
+            extraData.email = document.getElementById('creation-email').value.trim();
+            extraData.client_notes = document.getElementById('creation-client-notes').value.trim();
+            extraData.student_name = document.getElementById('creation-student-name').value.trim();
+            extraData.student_age = document.getElementById('creation-student-age').value;
+
+            if (
+                !extraData.parent_name ||
+                !extraData.source ||
+                !extraData.student_name
+            ) {
+                showNotification('Укажите имя родителя, источник и имя ученика', 'error');
+                return;
+            }
+
+            studentId = null;
+
+        } else {
+            if (!this.selectedClientId || !studentId) {
+                showNotification('Выберите клиента и ученика', 'error');
+                return;
+            }
+
+            extraData.client_mode = 'existing';
         }
 
         try {
@@ -118,15 +159,22 @@ export class LessonCreationModal {
                 date,
                 time,
                 this.teacherId,
-                Number(studentId),
+                studentId ? Number(studentId) : null,
                 course,
-                lessonType
+                lessonType,
+                [],
+                extraData
             );
 
-            showNotification('Урок успешно создан', 'success');
-            this.close();
+            showNotification(
+                lessonType === 'demo'
+                    ? 'Вводный урок успешно создан'
+                    : 'Урок успешно создан',
+                'success'
+            );
 
-            await this.calendarManager.loadSchedule();
+            this.close();
+            await this.calendarManager.loadSchedule(this.teacherId);
 
         } catch (error) {
             console.error('Ошибка создания урока:', error);
@@ -238,14 +286,20 @@ export class LessonCreationModal {
 
     updateFormSections() {
         const lessonType = this.lessonTypeSelect.value;
+        const isDemo = lessonType === 'demo';
+        const isRecurring = lessonType === 'recurring';
+        const isNewClient = this.clientModeSelect.value === 'new';
 
         this.recurringSection.style.display =
-            lessonType === 'recurring' ? 'block' : 'none';
+            isRecurring ? 'block' : 'none';
+
+        this.demoClientMode.style.display =
+            isDemo ? 'block' : 'none';
 
         this.newClientSection.style.display =
-            lessonType === 'demo' ? 'block' : 'none';
+            isDemo && isNewClient ? 'block' : 'none';
 
         this.existingClientSection.style.display =
-            lessonType === 'demo' ? 'none' : 'block';
+            !isDemo || !isNewClient ? 'block' : 'none';
     }
 }

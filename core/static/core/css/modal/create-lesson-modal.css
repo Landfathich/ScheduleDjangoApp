@@ -63,3 +63,45 @@
 .client-search-results:empty {
     display: none;
 }
+
+#creation-student-age {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+#creation-student-age:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+#creation-email,
+#creation-phone {
+    background-color: var(--bg) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color);
+}
+
+#creation-email:focus,
+#creation-phone:focus {
+    background-color: var(--bg) !important;
+    color: var(--text-primary) !important;
+}
+
+#creation-email:-webkit-autofill,
+#creation-email:-webkit-autofill:hover,
+#creation-email:-webkit-autofill:focus,
+#creation-phone:-webkit-autofill,
+#creation-phone:-webkit-autofill:hover,
+#creation-phone:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text-primary) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--bg) inset !important;
+    caret-color: var(--text-primary);
+    transition: background-color 9999s ease-in-out 0s;
+}

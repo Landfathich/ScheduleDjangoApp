@@ -119,8 +119,19 @@ export class Repository {
         });
     }
 
-    async createLesson(date, time, teacherId, studentId, course, lesson_type, schedule = []) {
-        const requiredFields = {date, time, teacherId, studentId, course, lesson_type};
+    async createLesson(date, time, teacherId, studentId, course, lesson_type, schedule = [], extraData = {}) {
+        const requiredFields = {
+            date,
+            time,
+            teacherId,
+            course,
+            lesson_type
+        };
+
+        if (lesson_type !== 'demo' || extraData.client_mode !== 'new') {
+            requiredFields.studentId = studentId;
+        }
+
         const missingFields = Object.entries(requiredFields)
             .filter(([_, value]) => !value)
             .map(([key]) => key);
@@ -136,7 +147,8 @@ export class Repository {
             student_id: studentId,
             course,
             lesson_type,
-            schedule
+            schedule,
+            ...extraData
         });
     }
 
