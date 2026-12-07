@@ -105,3 +105,70 @@
     caret-color: var(--text-primary);
     transition: background-color 9999s ease-in-out 0s;
 }
+
+#creation-schedule-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.creation-schedule-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 36px;
+    gap: 8px;
+    align-items: center;
+}
+
+.creation-schedule-item select {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.creation-schedule-item select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.schedule-delete {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.schedule-delete:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+#creation-add-schedule {
+    padding: 9px 14px;
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+#creation-add-schedule:hover {
+    background: var(--bg);
+    border-color: var(--primary-color);
+}

@@ -20,6 +20,10 @@ export class LessonCreationModal {
         this.newClientSection = document.getElementById('creation-new-client-section');
         this.recurringSection = document.getElementById('creation-recurring-section');
 
+        this.scheduleContainer = document.getElementById('creation-schedule-container');
+        this.addScheduleButton = document.getElementById('creation-add-schedule');
+        this.scheduleData = [];
+
         this.demoClientMode = document.getElementById('creation-demo-client-mode');
         this.clientModeSelect = document.getElementById('creation-client-mode');
 
@@ -68,6 +72,22 @@ export class LessonCreationModal {
         this.clientModeSelect.addEventListener('change', () => {
             this.updateFormSections();
         });
+
+        this.addScheduleButton.addEventListener('click', () => {
+            this.addScheduleItem();
+        });
+
+        this.scheduleContainer.addEventListener('change', (event) => {
+            this.handleScheduleChange(event);
+        });
+
+        this.scheduleContainer.addEventListener('click', (event) => {
+            const button = event.target.closest('.schedule-delete');
+
+            if (!button) return;
+
+            this.deleteScheduleItem(Number(button.dataset.index));
+        });
     }
 
     async open({teacherId, teacherName, date, time} = {}) {
@@ -112,9 +132,24 @@ export class LessonCreationModal {
             return;
         }
 
+        let schedule = [];
+
         if (lessonType === 'recurring') {
-            showNotification('Регулярные уроки пока не поддерживаются', 'warning');
-            return;
+            if (this.scheduleData.length === 0) {
+                showNotification('Добавьте хотя бы одно время в расписание', 'error');
+                return;
+            }
+
+            const scheduleKeys = this.scheduleData.map(
+                item => `${item.day}-${item.time}`
+            );
+
+            if (new Set(scheduleKeys).size !== scheduleKeys.length) {
+                showNotification('В расписании есть повторяющиеся записи', 'error');
+                return;
+            }
+
+            schedule = this.scheduleData;
         }
 
         const isNewDemoClient = lessonType === 'demo' && clientMode === 'new';
@@ -162,14 +197,16 @@ export class LessonCreationModal {
                 studentId ? Number(studentId) : null,
                 course,
                 lessonType,
-                [],
+                schedule,
                 extraData
             );
 
             showNotification(
                 lessonType === 'demo'
                     ? 'Вводный урок успешно создан'
-                    : 'Урок успешно создан',
+                    : lessonType === 'recurring'
+                        ? 'Постоянное расписание успешно создано'
+                        : 'Урок успешно создан',
                 'success'
             );
 
@@ -183,6 +220,84 @@ export class LessonCreationModal {
             this.isSubmitting = false;
         }
     }
+
+    addScheduleItem() {
+        this.scheduleData.push({
+            day: 'monday',
+            time: '10:00'
+        });
+
+        this.renderSchedule();
+    }
+
+    renderSchedule() {
+        this.scheduleContainer.innerHTML = '';
+
+        this.scheduleData.forEach((item, index) => {
+            const row = document.createElement('div');
+            row.className = 'creation-schedule-item';
+
+            row.innerHTML = `
+            <select class="schedule-day" data-index="${index}">
+                <option value="monday" ${item.day === 'monday' ? 'selected' : ''}>Понедельник</option>
+                <option value="tuesday" ${item.day === 'tuesday' ? 'selected' : ''}>Вторник</option>
+                <option value="wednesday" ${item.day === 'wednesday' ? 'selected' : ''}>Среда</option>
+                <option value="thursday" ${item.day === 'thursday' ? 'selected' : ''}>Четверг</option>
+                <option value="friday" ${item.day === 'friday' ? 'selected' : ''}>Пятница</option>
+                <option value="saturday" ${item.day === 'saturday' ? 'selected' : ''}>Суббота</option>
+                <option value="sunday" ${item.day === 'sunday' ? 'selected' : ''}>Воскресенье</option>
+            </select>
+
+            <select class="schedule-time" data-index="${index}">
+                ${Array.from({length: 24}, (_, hour) => {
+                const time = `${String(hour).padStart(2, '0')}:00`;
+
+                return `
+                        <option value="${time}" ${item.time === time ? 'selected' : ''}>
+                            ${time}
+                        </option>
+                    `;
+            }).join('')}
+            </select>
+
+            <button type="button" class="schedule-delete" data-index="${index}">
+                ×
+            </button>
+        `;
+
+            this.scheduleContainer.appendChild(row);
+        });
+    }
+
+    handleScheduleChange(event) {
+        const index = Number(event.target.dataset.index);
+
+        if (event.target.classList.contains('schedule-day')) {
+            this.scheduleData[index].day = event.target.value;
+        }
+
+        if (event.target.classList.contains('schedule-time')) {
+            this.scheduleData[index].time = event.target.value;
+        }
+
+        const hasDuplicates = this.scheduleData.some((item, i) =>
+            i !== index &&
+            item.day === this.scheduleData[index].day &&
+            item.time === this.scheduleData[index].time
+        );
+
+        if (hasDuplicates) {
+            showNotification('Такое время уже добавлено', 'error');
+            this.renderSchedule();
+            return;
+        }
+    }
+
+    deleteScheduleItem(index) {
+        this.scheduleData.splice(index, 1);
+        this.renderSchedule();
+    }
+
 
     searchClients() {
         const query = this.clientSearch.value.trim().toLocaleLowerCase('ru');
