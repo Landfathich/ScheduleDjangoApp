@@ -395,6 +395,41 @@
     animation: spin 1s linear infinite;
 }
 
+.create-lesson-button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary-color, #198754);
+    color: white;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, background 0.15s ease;
+    z-index: 5;
+}
+
+.hour {
+    position: relative;
+}
+
+.hour:hover .create-lesson-button {
+    opacity: 0.4;
+    visibility: visible;
+}
+
+.hour:hover .create-lesson-button:hover {
+    opacity: 1;
+    background: var(--primary-hover, #146c43);
+}
+
+
 @keyframes spin {
     0% {
         transform: rotate(0deg);

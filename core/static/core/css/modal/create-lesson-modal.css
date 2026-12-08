@@ -1,0 +1,174 @@
+#lesson-creation-modal .form-group input[type="date"],
+#lesson-creation-modal #creation-time {
+    border: 1px solid var(--border-color);
+    background: var(--bg);
+    color: var(--text-primary);
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#lesson-creation-modal h4 {
+    margin-bottom: 12px;
+}
+
+.client-search-results {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg);
+}
+
+.client-search-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.client-search-result:last-child {
+    border-bottom: none;
+}
+
+.client-search-result:hover {
+    background: rgba(var(--primary-color-rgb), 0.08);
+}
+
+.client-search-result strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.client-search-result span {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.client-search-results:empty {
+    display: none;
+}
+
+#creation-student-age {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+#creation-student-age:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+#creation-email,
+#creation-phone {
+    background-color: var(--bg) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color);
+}
+
+#creation-email:focus,
+#creation-phone:focus {
+    background-color: var(--bg) !important;
+    color: var(--text-primary) !important;
+}
+
+#creation-email:-webkit-autofill,
+#creation-email:-webkit-autofill:hover,
+#creation-email:-webkit-autofill:focus,
+#creation-phone:-webkit-autofill,
+#creation-phone:-webkit-autofill:hover,
+#creation-phone:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text-primary) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--bg) inset !important;
+    caret-color: var(--text-primary);
+    transition: background-color 9999s ease-in-out 0s;
+}
+
+#creation-schedule-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.creation-schedule-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 36px;
+    gap: 8px;
+    align-items: center;
+}
+
+.creation-schedule-item select {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.creation-schedule-item select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.schedule-delete {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.schedule-delete:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+#creation-add-schedule {
+    padding: 9px 14px;
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+#creation-add-schedule:hover {
+    background: var(--bg);
+    border-color: var(--primary-color);
+}

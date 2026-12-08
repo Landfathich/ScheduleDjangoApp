@@ -30,24 +30,34 @@ export class WeekManager {
         const dates = this.getWeekDates(this.currentWeekOffset);
         const dateElements = document.querySelectorAll('.date');
         const dayHeaders = document.querySelectorAll('.day-header');
+        const weekDays = document.querySelectorAll('.week-day');
 
         const today = new Date();
-        const currentDate = today.getDate();
-        const currentMonth = today.getMonth();
-        const currentYear = today.getFullYear();
 
         dateElements.forEach((element, index) => {
-            const displayedDate = dates[index]; // Используем уже вычисленные даты из getWeekDates
+            const displayedDate = dates[index];
+
             element.textContent = formatDate(displayedDate);
 
-            // Проверяем, является ли день текущим
-            const isCurrentDay = displayedDate.getDate() === currentDate &&
-                displayedDate.getMonth() === currentMonth &&
-                displayedDate.getFullYear() === currentYear;
+            const isCurrentDay =
+                displayedDate.getDate() === today.getDate() &&
+                displayedDate.getMonth() === today.getMonth() &&
+                displayedDate.getFullYear() === today.getFullYear();
 
             dayHeaders[index].classList.toggle('current-day', isCurrentDay);
+
+            const dateString = [
+                displayedDate.getFullYear(),
+                String(displayedDate.getMonth() + 1).padStart(2, '0'),
+                String(displayedDate.getDate()).padStart(2, '0')
+            ].join('-');
+
+            weekDays[index].querySelectorAll('.hour').forEach(hour => {
+                hour.dataset.date = dateString;
+            });
         });
     }
+
 
     updateWeekInfo() {
         const dates = this.getWeekDates(this.currentWeekOffset);

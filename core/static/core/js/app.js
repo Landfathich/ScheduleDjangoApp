@@ -5,6 +5,7 @@ import {PaymentsModal} from "./modals/paymentsModal.js";
 import {updateCounter} from "./utils.js";
 import {showNotification} from "./notifications.js";
 import {LessonModal} from "./modals/lessonModal.js";
+import {LessonCreationModal} from './modals/lessonCreationModal.js';
 import {Repository} from "./repository.js";
 import {BalanceAlertModal} from "./modals/balanceAlertModal.js";
 import {createLogger} from './logger.js';
@@ -44,6 +45,8 @@ export async function initApp() {
     setupAdminTools();
     setupContextMenu();
     setupLessonModal();
+
+    window.lessonCreationModal = new LessonCreationModal(repository, calendarManager);
 
     logger.log('App initialized successfully');
 }

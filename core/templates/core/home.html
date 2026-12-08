@@ -202,56 +202,205 @@
         Открытых окон: <span id="count">0</span>
     </div>
 
-    <div id="add-student-modal" class="modal" style="display: none;">
-        <div class="modal-content" id="add-student-modal-content">
-            <span class="close"
-                  onclick="document.getElementById('add-student-modal').style.display='none'">&times;</span>
+    <div id="lesson-creation-modal" class="modal" style="display: none;">
+        <div class="modal-content">
             <div class="modal-header">
-                <h3>Добавить расписание ученика</h3>
+                <h3>Создать урок</h3>
+                <span class="close" id="lesson-creation-close">×</span>
             </div>
+
             <div class="modal-body">
-                <form id="add-student-form">
+                <form id="lesson-creation-form">
+
                     <div class="form-group">
-                        <label for="client-id">Клиент</label>
-                        <input type="text" id="client-id" placeholder="ID клиента" required
-                               style="flex: 1; margin-right: 10px;">
-                        <button id="find-client-button" type="button" class="submit-button"
-                                style="margin-top: 10px;">Найти клиента
-                        </button>
-                        <div id="client-info" style="display: none;"></div>
-                    </div>
-                    <div class="form-group">
-                        <label for="teacher-id">Преподаватель</label>
-                        <input type="text" id="teacher-id" placeholder="ID преподавателя" required
-                               style="flex: 1; margin-right: 10px;">
-                        <button id="find-teacher-button" type="button" class="submit-button"
-                                style="margin-top: 10px;">Найти преподавателя
-                        </button>
-                        <div id="teacher-info" style="display: none;"></div>
-                    </div>
-                    <div id="one-time-schedule-section" class="form-group">
-                        <h3>Вводные уроки</h3>
-                        <button id="add-one-time-lesson-button" class="submit-button"
-                                style="margin-top: 10px; margin-bottom: 10px;">
-                            Добавить вводный урок
-                        </button>
-                        <div id="one-time-lessons-container"></div>
+                        <label for="creation-lesson-type">Тип урока</label>
+                        <select id="creation-lesson-type" name="lesson_type" required>
+                            <option value="" selected disabled>Выберите тип урока</option>
+                            <option value="single">Разовый</option>
+                            <option value="demo">Вводный</option>
+                            <option value="recurring">Регулярный</option>
+                        </select>
                     </div>
 
-                    <div id="regular-schedule-section" class="form-group">
-                        <h3>Постоянное расписание</h3>
-                        <button id="add-regular-lesson-button" class="submit-button"
-                                style="margin-top: 10px; margin-bottom: 10px; border: none">Добавить постоянный урок
-                        </button>
-                        <div id="regular-lessons-container"></div>
+                    <div class="form-group">
+                        <label>Преподаватель</label>
+                        <div id="creation-teacher-info"></div>
                     </div>
+
+                    <div class="form-group">
+                        <label for="creation-date">Дата</label>
+                        <input type="date" id="creation-date" name="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="creation-time">Время</label>
+                        <select id="creation-time" name="time" required>
+                            <option value="">Выберите время</option>
+                            <option value="00:00:00">00:00</option>
+                            <option value="01:00:00">01:00</option>
+                            <option value="02:00:00">02:00</option>
+                            <option value="03:00:00">03:00</option>
+                            <option value="04:00:00">04:00</option>
+                            <option value="05:00:00">05:00</option>
+                            <option value="06:00:00">06:00</option>
+                            <option value="07:00:00">07:00</option>
+                            <option value="08:00:00">08:00</option>
+                            <option value="09:00:00">09:00</option>
+                            <option value="10:00:00">10:00</option>
+                            <option value="11:00:00">11:00</option>
+                            <option value="12:00:00">12:00</option>
+                            <option value="13:00:00">13:00</option>
+                            <option value="14:00:00">14:00</option>
+                            <option value="15:00:00">15:00</option>
+                            <option value="16:00:00">16:00</option>
+                            <option value="17:00:00">17:00</option>
+                            <option value="18:00:00">18:00</option>
+                            <option value="19:00:00">19:00</option>
+                            <option value="20:00:00">20:00</option>
+                            <option value="21:00:00">21:00</option>
+                            <option value="22:00:00">22:00</option>
+                            <option value="23:00:00">23:00</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="creation-course">Курс</label>
+                        <select id="creation-course" name="course" required>
+                            <option value="">Выберите курс</option>
+                            <option value="Roblox">Roblox</option>
+                            <option value="Scratch">Scratch</option>
+                            <option value="Создание сайтов">Создание сайтов</option>
+                            <option value="Python">Python</option>
+                            <option value="Unity">Unity</option>
+                            <option value="Figma">Figma</option>
+                            <option value="Комп с нуля">Комп с нуля</option>
+                            <option value="Blender">Blender</option>
+                            <option value="Android">Android</option>
+                            <option value="C++">C++</option>
+                        </select>
+                    </div>
+
+                    <div id="creation-demo-client-mode" style="display: none;">
+                        <div class="form-group">
+                            <label for="creation-client-mode">Клиент</label>
+                            <select id="creation-client-mode">
+                                <option value="new" selected>Новый клиент</option>
+                                <option value="existing">Существующий клиент</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="creation-existing-client-section" style="display: none;">
+                        <h4>Существующий клиент</h4>
+
+                        <div class="form-group client-search-group">
+                            <label for="creation-client-search">Клиент</label>
+                            <input
+                                    type="text"
+                                    id="creation-client-search"
+                                    placeholder="Начните вводить имя клиента или ученика..."
+                                    autocomplete="off"
+                            >
+                            <div id="creation-client-results" class="client-search-results"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-student">Ученик</label>
+                            <select id="creation-student" name="student_id" disabled>
+                                <option value="">Сначала выберите клиента</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="creation-new-client-section">
+                        <h4>Новый клиент</h4>
+
+                        <div class="form-group">
+                            <label for="creation-parent-name">Имя родителя</label>
+                            <input type="text" id="creation-parent-name" name="parent_name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-source">Источник</label>
+                            <select id="creation-source" name="source">
+                                <option value="">Выберите источник</option>
+                                <option value="landing">Лендинг</option>
+                                <option value="avito">Авито</option>
+                                <option value="telegram">Telegram канал</option>
+                                <option value="referral">Рекомендация</option>
+                                <option value="other">Другое</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-phone">Телефон</label>
+                            <input type="tel" id="creation-phone" name="phone">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-email">Email</label>
+                            <input type="email" id="creation-email" name="email">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-client-notes">О клиенте и пожелания</label>
+                            <textarea
+                                    id="creation-client-notes"
+                                    name="client_notes"
+                                    rows="3"
+                                    placeholder="Что известно о семье, пожелания, особенности общения..."
+                            ></textarea>
+                        </div>
+
+                        <h4>Ученик</h4>
+
+                        <div class="form-group">
+                            <label for="creation-student-name">Имя ученика</label>
+                            <input type="text" id="creation-student-name" name="student_name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="creation-student-age">Возраст ученика</label>
+                            <select id="creation-student-age" name="student_age">
+                                <option value="">Не указан</option>
+                                {% for age in "5,6,7,8,9,10,11,12,13,14,15,16,17,18"|cut:" "|make_list %}
+                                {% endfor %}
+                                <option value="5">5 лет</option>
+                                <option value="6">6 лет</option>
+                                <option value="7">7 лет</option>
+                                <option value="8">8 лет</option>
+                                <option value="9">9 лет</option>
+                                <option value="10">10 лет</option>
+                                <option value="11">11 лет</option>
+                                <option value="12">12 лет</option>
+                                <option value="13">13 лет</option>
+                                <option value="14">14 лет</option>
+                                <option value="15">15 лет</option>
+                                <option value="16">16 лет</option>
+                                <option value="17">17 лет</option>
+                                <option value="18">18 лет</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="creation-recurring-section" style="display: none;">
+                        <h4>Постоянное расписание</h4>
+                        <div id="creation-schedule-container"></div>
+                        <button type="button" id="creation-add-schedule" class="btn btn-secondary">
+                            + Добавить время
+                        </button>
+                    </div>
+
                 </form>
             </div>
+
             <div class="modal-footer">
-                <button class="cancel-button"
-                        onclick="document.getElementById('add-student-modal').style.display='none'">Закрыть
+                <button type="button" class="cancel-button" id="lesson-creation-cancel">
+                    Отмена
                 </button>
-                <button class="submit-button" id="submit-student">Добавить ученика</button>
+                <button type="submit" form="lesson-creation-form" class="submit-button">
+                    Создать урок
+                </button>
             </div>
         </div>
     </div>
@@ -284,8 +433,7 @@
                           stroke-linejoin="round"></polyline>
             </svg>
         </button>
-        <span id="schedule-info-text">Вы смотрите расписание: <span id="schedule-info-text-name">Артур
-                Кожемякин</span></span>
+        <span id="schedule-info-text">Вы смотрите расписание: <span id="schedule-info-text-name"></span></span>
     </div>
 {% endblock %}
 

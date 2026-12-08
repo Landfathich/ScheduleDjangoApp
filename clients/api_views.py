@@ -1,6 +1,7 @@
 import logging
 import os
 
+from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -52,3 +53,27 @@ class LeadCreateAPIView(APIView):
             )
 
         return Response({"status": "ok"}, status=201)
+
+
+class ClientListAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        clients = Client.objects.prefetch_related('students').order_by('-id')
+
+        data = [
+            {
+                'id': client.id,
+                'name': client.name,
+                'students': [
+                    {
+                        'id': student.id,
+                        'name': student.name,
+                    }
+                    for student in client.students.all()
+                ]
+            }
+            for client in clients
+        ]
+
+        return Response(data)

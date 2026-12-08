@@ -201,7 +201,7 @@ class PhoneNumber(models.Model):
     number = PhoneNumberField(
         verbose_name='Номер телефона',
         help_text='В международном формате (+79161234567)',
-        region=None,
+        region='RU',
         blank=False
     )
     note = models.CharField(
@@ -437,6 +437,7 @@ class Lesson(models.Model):
     # Для регулярных уроков
     schedule = models.JSONField(
         default=list,
+        blank=True,
         verbose_name='Регулярное расписание',
         help_text='Поле для постоянного расписания'
     )
